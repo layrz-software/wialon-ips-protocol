@@ -35,6 +35,7 @@
 // Build a packet (for example &Login{ID: "353976013445485"}) and pass it to
 // Encode. Encoding defaults to IPS 2.0; WithVersion(Version11) selects IPS
 // 1.1 and WithCompression wraps the result in a compressed container.
+// SnapshotBlocks splits an image into the I packets that carry it.
 //
 // # Versions
 //
