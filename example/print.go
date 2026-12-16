@@ -55,10 +55,13 @@ func describeNav(n wialonips.Navigation) string {
 	for _, f := range []struct {
 		name string
 		v    wialonips.Opt[int]
-	}{{"speed", n.Speed}, {"course", n.Course}, {"alt", n.Alt}, {"sats", n.Sats}} {
+	}{{"speed", n.Speed}, {"course", n.Course}, {"sats", n.Sats}} {
 		if f.v.Valid {
 			fmt.Fprintf(&b, " %s=%d", f.name, f.v.Value)
 		}
+	}
+	if n.Alt.Valid {
+		fmt.Fprintf(&b, " alt=%v", n.Alt.Value)
 	}
 	return b.String()
 }

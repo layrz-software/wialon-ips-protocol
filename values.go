@@ -79,6 +79,48 @@ func optInt(s string) (Opt[int], error) {
 	return Some(int(n)), nil
 }
 
+// lenientInt parses an integer field that may be NA. Real devices send
+// decimals such as "12.000000" where the manual says integer, so a plain
+// decimal number is accepted and truncated toward zero.
+func lenientInt(s string) (Opt[int], error) {
+	if s == na {
+		return Opt[int]{}, nil
+	}
+	if o, err := optInt(s); err == nil {
+		return o, nil
+	}
+	f, err := parseFloat(s)
+	if err != nil || math.Abs(f) >= math.MaxInt32 {
+		return Opt[int]{}, fmt.Errorf("%w: %q is not a valid integer", ErrBadValue, s)
+	}
+	return Some(int(f)), nil
+}
+
+// optFloat parses a plain decimal number that may be NA.
+func optFloat(s string) (Opt[float64], error) {
+	if s == na {
+		return Opt[float64]{}, nil
+	}
+	f, err := parseFloat(s)
+	if err != nil {
+		return Opt[float64]{}, err
+	}
+	return Some(f), nil
+}
+
+// fmtOptFloat renders an optional decimal: an integer when it has no
+// fraction, otherwise its shortest exact form.
+func fmtOptFloat(o Opt[float64]) (string, error) {
+	if !o.Valid {
+		return na, nil
+	}
+	if !finite(o.Value) {
+		return "", fmt.Errorf("%w: value %v is not finite", ErrInvalidPacket, o.Value)
+	}
+	return formatFloat(o.Value), nil
+}
+
+// fmtOptInt renders an optional integer.
 func fmtOptInt(o Opt[int]) string {
 	if !o.Valid {
 		return na

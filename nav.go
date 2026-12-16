@@ -17,8 +17,10 @@ type Navigation struct {
 	Time time.Time
 	// Lat and Lon are decimal degrees, positive north and east.
 	Lat, Lon Opt[float64]
-	// Speed is in km/h, Course in degrees (0-359), Alt in metres.
-	Speed, Course, Alt Opt[int]
+	// Speed is in km/h and Course in degrees (0-359).
+	Speed, Course Opt[int]
+	// Alt is the altitude in metres. Real devices report decimals ("81.200000").
+	Alt Opt[float64]
 	// Sats is the number of satellites.
 	Sats Opt[int]
 }
@@ -49,7 +51,11 @@ func (n Navigation) fields(v Version) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	f = append(f, lat[0], lat[1], lon[0], lon[1], fmtOptInt(n.Speed), fmtOptInt(n.Course), fmtOptInt(n.Alt), fmtOptInt(n.Sats))
+	alt, err := fmtOptFloat(n.Alt)
+	if err != nil {
+		return nil, err
+	}
+	f = append(f, lat[0], lat[1], lon[0], lon[1], fmtOptInt(n.Speed), fmtOptInt(n.Course), alt, fmtOptInt(n.Sats))
 	return f, nil
 }
 
@@ -70,12 +76,16 @@ func parseNavigation(f []string) (Navigation, error) {
 	if n.Lon, err = parseCoord(f[4], f[5], 180, 3, "EW"); err != nil {
 		return n, tag(fieldCoords, err)
 	}
-	for i, dst := range []*Opt[int]{&n.Speed, &n.Course, &n.Alt} {
-		if *dst, err = optInt(f[6+i]); err != nil {
-			return n, tag(fieldMotion, err)
-		}
+	if n.Speed, err = lenientInt(f[6]); err != nil {
+		return n, tag(fieldMotion, err)
 	}
-	if n.Sats, err = optInt(f[9]); err != nil {
+	if n.Course, err = lenientInt(f[7]); err != nil {
+		return n, tag(fieldMotion, err)
+	}
+	if n.Alt, err = optFloat(f[8]); err != nil {
+		return n, tag(fieldMotion, err)
+	}
+	if n.Sats, err = lenientInt(f[9]); err != nil {
 		return n, tag(fieldSats, err)
 	}
 	return n, nil
