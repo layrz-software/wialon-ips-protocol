@@ -28,6 +28,7 @@ func fixture(t testing.TB, name string) []byte {
 var fixtureNames = []string{
 	"login_v20", "data_v20", "login_v11", "compressed_login_v20", "compressed_data_v20",
 	"compressed_login_v11", "sd_v11", "d_v11", "b_v11", "sd_v20", "b_v20", "message_v20", "ping",
+	"live_login_v11", "live_d_v11", "live_d2_v11",
 }
 
 // withCRC appends the IPS 2.0 checksum to a text body that ends in a separator.

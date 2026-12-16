@@ -13,7 +13,7 @@ var t0 = ts(2023, 10, 12, 15, 39, 59)
 
 // samplePackets returns one filled-in value of every packet type.
 func samplePackets() []Packet {
-	nav := Navigation{Time: t0, Lat: Some(-8.5), Lon: Some(-79.25), Speed: Some(54), Course: Some(326), Alt: Some(-3), Sats: Some(9)}
+	nav := Navigation{Time: t0, Lat: Some(-8.5), Lon: Some(-79.25), Speed: Some(54), Course: Some(326), Alt: Some(-3.0), Sats: Some(9)}
 	data := &Data{
 		Navigation: nav, HDOP: Some(0.9), Inputs: Some(int64(5)), Outputs: Some(int64(0)),
 		ADC: []float64{14.77, 0.02}, IButton: "AB12",

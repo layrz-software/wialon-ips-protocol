@@ -13,7 +13,7 @@ func TestDecodeGolden(t *testing.T) {
 	wantData := &Data{
 		Navigation: Navigation{
 			Time: data, Lat: Some(53 + 54.4926/60), Lon: Some(27 + 31.4499/60),
-			Speed: Some(0), Course: Some(0), Alt: Some(300), Sats: Some(7),
+			Speed: Some(0), Course: Some(0), Alt: Some(300.0), Sats: Some(7),
 		},
 		HDOP: Some(1.1), Inputs: Some(int64(0)), Outputs: Some(int64(0)),
 		ADC: []float64{1, 0, 0, 0},

@@ -6,7 +6,7 @@ import (
 )
 
 func TestDatagram(t *testing.T) {
-	nav := Navigation{Time: t0, Lat: Some(10.5), Lon: Some(-20.25), Speed: Some(1), Course: Some(2), Alt: Some(3), Sats: Some(4)}
+	nav := Navigation{Time: t0, Lat: Some(10.5), Lon: Some(-20.25), Speed: Some(1), Course: Some(2), Alt: Some(3.0), Sats: Some(4)}
 	tests := []struct {
 		name string
 		d    Datagram
