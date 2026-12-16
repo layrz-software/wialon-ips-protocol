@@ -22,9 +22,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
   transparently inflated by `Decode` with a decompression-bomb limit.
 - UDP datagrams (`DecodeDatagram`, `EncodeDatagram`).
 - Server helpers: `Acks`, `Reject` and the `New...Ack` constructors.
+- `SnapshotBlocks` and `DefaultSnapshotBlockSize` to split an image into `Snapshot`
+  (I) blocks ready to send.
 - Typed errors that all match `ErrBadData` under `errors.Is`.
 - Golden tests from the manuals, round-trip tests, a `FuzzDecode` fuzz target
-  and an example TCP server under `example/`.
+  and an example TCP server and device client under `example/`.
 - Anonymised fixtures from real Wialon CMS retranslator traffic (IPS 1.1).
 
 ### Notes

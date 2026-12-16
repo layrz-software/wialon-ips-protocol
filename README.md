@@ -83,11 +83,28 @@ frame, err := wialonips.Encode(&wialonips.Data{
 
 Use `wialonips.WithVersion(wialonips.Version11)` for IPS 1.1 and `wialonips.WithCompression()` to wrap the packet in a compressed container.
 
+#### Send an image
+
+`SnapshotBlocks` splits an image into I packets (blocks of up to `DefaultSnapshotBlockSize`, 50 KB). Send them in order and wait for `#AI#<ind>;1` after each one; the last block is also answered with the final `#AI#1`.
+
+```go
+img, _ := os.ReadFile("photo.jpg")
+blocks, err := wialonips.SnapshotBlocks("photo.jpg", time.Now(), img, wialonips.DefaultSnapshotBlockSize)
+if err != nil {
+	log.Fatal(err)
+}
+for _, b := range blocks {
+	frame, _ := wialonips.Encode(b)
+	conn.Write(frame)
+	// read and decode the *wialonips.SnapshotAck before sending the next block
+}
+```
+
 #### Missing values
 
 Fields that the device sends as `NA` are the zero value: `Opt[T]{Valid: false}` for numbers and coordinates, a zero `time.Time` for date and time (the server then uses its own clock), an empty string for the password, the iButton and the parameters. A literal password `NA` cannot be represented.
 
-A runnable TCP server that logs every raw frame and replies like a Wialon server is in [`example/`](example/).
+A runnable TCP server that logs every raw frame and replies like a Wialon server, and a device client that talks to a real Wialon IPS port, are in [`example/`](example/).
 
 ### API overview
 
@@ -97,6 +114,7 @@ A runnable TCP server that logs every raw frame and replies like a Wialon server
 | `Decode(frame, opts...)` | Decode a frame (compressed or not) into a `Packet` |
 | `Encode(p, opts...)` | Serialize a packet; values and pointers are accepted |
 | `DecodeDatagram`, `EncodeDatagram`, `Datagram` | UDP datagrams (`2.0;IMEI#PT#...` and `imei#PT#...`) |
+| `SnapshotBlocks`, `DefaultSnapshotBlockSize` | Split an image into `Snapshot` (I) blocks |
 | `Acks(p)`, `Reject(err)`, `New...Ack` | Server side: positive and negative acknowledgements |
 | `WithVersion`, `WithMaxSize`, `WithCompression` | Options |
 | `Login`, `ShortData`, `Data`, `BlackBox`, `Ping`, `DriverMessage`, `CustomMessage`, `Snapshot`, `QuerySnapshot`, `QueryDDD`, `DDDInfo`, `DDDBlock`, `UploadFirmware`, `UploadConfig` | Packets |
