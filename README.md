@@ -156,6 +156,7 @@ The sentinels are `ErrTruncated`, `ErrBadLength`, `ErrFrameTooLarge`, `ErrBadCRC
 - `T` and `IT` exist only in IPS 2.0; encoding them as 1.1 fails with `ErrUnsupportedVersion`.
 - The manual limits parameter names to 38 characters (and mentions 40 in the AD 15.1 description). Decoding and encoding do not enforce it; `Param.Problem` returns the AD 15.1 or 15.2 code the server should answer.
 - The annex of the manual computes the longitude example without dividing the minutes by 60; this library uses the correct formula (`degrees + minutes/60`).
+- Real Wialon output diverges from the manual in places, so decoding is lenient: `Navigation.Alt` is a decimal (`Opt[float64]`, `81.200000` is accepted) and speed, course and satellites accept decimals too, truncated toward zero. Encoding stays spec-shaped (integers, except for a fractional `Alt`).
 - Parameters with the name `SOS` (integer, 1 is an alarm) and `text` (string, chat with drivers) have a special meaning in Wialon; see `Data.SOS` and `Data.DriverText`.
 
 ## Documentation

@@ -25,3 +25,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Typed errors that all match `ErrBadData` under `errors.Is`.
 - Golden tests from the manuals, round-trip tests, a `FuzzDecode` fuzz target
   and an example TCP server under `example/`.
+- Anonymised fixtures from real Wialon CMS retranslator traffic (IPS 1.1).
+
+### Notes
+
+- Decoding is lenient where real Wialon output diverges from the manual:
+  `Navigation.Alt` is a decimal (`Opt[float64]`, e.g. `81.200000`), and speed,
+  course and satellites accept a plain integer or a decimal such as
+  `12.000000`, truncated toward zero. Anything non-numeric, NaN, Inf or out of
+  range is still rejected. Encoding stays spec-shaped: `Alt` is written as an
+  integer when it has no fraction and in its shortest exact decimal form
+  otherwise.
