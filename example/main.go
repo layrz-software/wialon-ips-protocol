@@ -3,9 +3,13 @@
 // the decoded result, and replies with the acknowledgements (or the negative
 // acknowledgements) a Wialon server would send, so a retranslator keeps sending.
 //
+// It also has a device client mode that connects to a Wialon IPS endpoint and
+// sends every kind of packet, waiting for the acknowledgements.
+//
 // Usage:
 //
-//	go run . -port 25533 [-host 127.0.0.1] [-raw frames.hex]
+//	go run . [serve] -port 25533 [-host 127.0.0.1] [-raw frames.hex]
+//	go run . client -addr host:port -id UNIT_ID [-image photo.jpg] [-text msg]
 package main
 
 import (
@@ -22,17 +26,32 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
+	if err := run(os.Args[1:]); err != nil {
 		log.Fatal(err)
 	}
 }
 
-// run parses the flags and serves until SIGINT or SIGTERM.
-func run() error {
-	host := flag.String("host", "", "address to listen on (default: all interfaces)")
-	port := flag.Int("port", 25533, "TCP port to listen on")
-	rawPath := flag.String("raw", "", "append every raw frame (hex, one per line) to this file")
-	flag.Parse()
+// run dispatches on the optional subcommand: "client" runs the device client,
+// "serve" (the default, also when the first argument is a flag) runs the server.
+func run(args []string) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "client":
+			return runClientCommand(args[1:])
+		case "serve":
+			args = args[1:]
+		}
+	}
+	return runServe(args)
+}
+
+// runServe parses the serve flags and serves until SIGINT or SIGTERM.
+func runServe(args []string) error {
+	fs := flag.NewFlagSet("serve", flag.ExitOnError)
+	host := fs.String("host", "", "address to listen on (default: all interfaces)")
+	port := fs.Int("port", 25533, "TCP port to listen on")
+	rawPath := fs.String("raw", "", "append every raw frame (hex, one per line) to this file")
+	_ = fs.Parse(args)
 
 	var raw *rawLog
 	if *rawPath != "" {
