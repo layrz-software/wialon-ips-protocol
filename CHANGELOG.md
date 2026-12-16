@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project adheres to [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-16
+
+### Added
+
+- `Framer`: `bufio.SplitFunc` that splits a TCP stream into whole frames: text
+  lines, packets followed by a binary part (I, US, UC, T, LV, PB, VF) and
+  compressed containers, with a configurable maximum frame size.
+- `Decode` and `Encode` for every packet of Wialon IPS 2.0 (manual v2.2) and
+  1.1: L, SD, D, B, P, M, I, US, UC, QI, QT, IT, T, custom messages, the video
+  commands and packets (QLV, LV, QPB, PB, QVS, VS, QVF, VF, QTM, TM) and all
+  the server acknowledgements (AL, ASD, AD, AB, AP, AM, AI, AIT, AT) with typed
+  codes.
+- CRC16 checksums (`CRC16`, `FormatCRC16`) verified on decode and written on
+  encode, with `ErrBadCRC` and `Reject` to build the right negative reply.
+- Compressed containers (`Compress`, `Decompress`, `WithCompression`),
+  transparently inflated by `Decode` with a decompression-bomb limit.
+- UDP datagrams (`DecodeDatagram`, `EncodeDatagram`).
+- Server helpers: `Acks`, `Reject` and the `New...Ack` constructors.
+- Typed errors that all match `ErrBadData` under `errors.Is`.
+- Golden tests from the manuals, round-trip tests, a `FuzzDecode` fuzz target
+  and an example TCP server under `example/`.
